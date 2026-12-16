@@ -640,5 +640,133 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:24px}
   }
 })();
 </script>
+<!-- ZDIAL:BEGIN --><style>
+.zdial{--zr:#D65B5B;--zn:#2D2A6E;--zt:#00B8B8;--ztd:#0E7C7B;--zl:#E2E2EC;--zw:#F5A623;display:grid;gap:14px;color:#1F1F2E;text-align:left}
+.zdial *{box-sizing:border-box;min-width:0}
+.zdial .zv{display:block;color:var(--ztd);font-style:italic;font-size:.88em;font-weight:400}
+.zdial .zassume{background:#FFF6E5;border-left:6px solid var(--zw);padding:8px 12px}
+.zdial .zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.zdial .zcard{background:#fff;border:1px solid var(--zl);border-top:8px solid var(--a,var(--zn));padding:12px 14px;display:grid;gap:8px;align-content:start}
+.zdial .zlbl{font-weight:700}
+.zdial svg{width:100%;max-width:380px;justify-self:center;touch-action:none;cursor:grab}
+.zdial .ztemp{text-align:center;font-size:clamp(36px,6vw,52px);font-weight:800;color:var(--zr);line-height:1;font-variant-numeric:tabular-nums}
+.zdial .zbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.zdial button{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--zn);background:#fff;color:var(--zn);cursor:pointer}
+.zdial button[aria-pressed=true]{background:var(--zn);color:#fff}
+.zdial button:focus-visible,.zdial input:focus-visible{outline:3px solid var(--zw);outline-offset:2px}
+.zdial input[type=range]{width:100%;accent-color:var(--zr);height:32px;margin:0}
+.zdial .zbig{font-size:clamp(30px,5vw,44px);font-weight:800;color:var(--zn);font-variant-numeric:tabular-nums;line-height:1.1}
+.zdial .zbig small{font-size:17px;color:#1F1F2E;font-weight:500}
+.zdial .zbar{position:relative;height:20px;background:#EEF0F7;border-radius:10px;overflow:hidden}
+.zdial .zbar i{position:absolute;inset:0 auto 0 0;background:var(--zt);border-radius:10px;transition:width .35s}
+.zdial .zticks{display:flex;justify-content:space-between;font-size:13px;color:#5D5B7A}
+.zdial .zsmall{font-size:13px;color:#5D5B7A}
+.zdial table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+.zdial td,.zdial th{padding:6px 4px;border-bottom:1px solid var(--zl);text-align:center}
+.zdial th{font-size:13px;color:#5D5B7A;font-weight:500}
+.zdial tr.on td{background:#E6F8F8;font-weight:700}
+.zdial td.zarr{color:var(--zr);font-size:13px;padding:2px}
+.zdial .zrule{background:var(--zn);color:#fff;padding:10px 16px;display:grid;gap:2px}
+.zdial .zrule .zv{color:#BFF3F3}
+.zdial .zq{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--zl)}
+.zdial .zq:first-child{border-top:0}
+.zdial .zopts{display:flex;flex-wrap:wrap;gap:8px}
+.zdial .zfb{min-height:1.4em;font-weight:700}
+.zdial .zfb.ok{color:var(--ztd)}.zdial .zfb.no{color:var(--zr)}
+@media (prefers-reduced-motion:reduce){.zdial .zbar i{transition:none}}
+</style><template id="zdial-tpl"><div class="zdial" data-zdial>
+  <div class="zassume"><b>教學假設：某種孢子，121.1°C 時 D＝1 分鐘。</b><span class="zv" lang="vi">Giả định học tập: một loại bào tử, ở 121,1°C thì D = 1 phút.</span>數字不是真實菌的數據。<span class="zv" lang="vi">Số liệu không phải dữ liệu vi khuẩn thật.</span></div>
+  <div class="zgrid">
+    <div class="zcard" style="--a:var(--zr)">
+      <div class="zlbl">① 轉轉看：溫度<span class="zv" lang="vi">Xoay thử: nhiệt độ</span></div>
+      <svg data-r="svg" viewBox="0 -14 400 260" role="img" aria-label="溫度轉盤 vòng xoay nhiệt độ"></svg>
+      <div class="ztemp" data-r="t" aria-live="polite">121.1°C</div>
+      <input type="range" data-r="rng" min="0" max="30" step="1" value="20" aria-label="溫度 nhiệt độ">
+      <div class="zbtns"><button type="button" data-d="-10">−10°C</button><button type="button" data-d="-1">−1°C</button><button type="button" data-d="1">+1°C</button><button type="button" data-d="10">+10°C</button></div>
+      <div class="zlbl">這隻菌的 z 值（教學假設）<span class="zv" lang="vi">Giá trị z của vi khuẩn này (giả định)</span></div>
+      <div class="zbtns" role="group" aria-label="z 值"><button type="button" data-z="10" aria-pressed="true">z＝10°C</button><button type="button" data-z="20" aria-pressed="false">z＝20°C</button></div>
+    </div>
+    <div class="zcard" style="--a:var(--zt)">
+      <div class="zlbl">② 看結果<span class="zv" lang="vi">Xem kết quả</span></div>
+      <div>菌少 90%，要多久？（D 值）<span class="zv" lang="vi">Giảm 90% vi khuẩn cần bao lâu? (giá trị D)</span>
+        <div class="zbig" data-r="d">1 <small>分鐘</small></div><div class="zsmall" data-r="ds"></div></div>
+      <div class="zbar" aria-hidden="true"><i data-r="bar"></i></div>
+      <div class="zticks" aria-hidden="true"><span>0.1</span><span>1</span><span>10</span><span>100 分鐘</span></div>
+      <div>加熱 1 分鐘，等於 121.1°C 的：<span class="zv" lang="vi">Gia nhiệt 1 phút bằng bao nhiêu phút ở 121,1°C:</span>
+        <div class="zbig" data-r="f">1 <small>等效分鐘</small></div><span class="zv" lang="vi">phút tương đương</span></div>
+      <div class="zlbl">③ 每升一個 z，D 變 1/10<span class="zv" lang="vi">Mỗi lần tăng một z, D còn 1/10</span></div>
+      <table><thead><tr><th>溫度<br>nhiệt độ</th><th>D 值（分鐘）<br>giá trị D (phút)</th><th>1 分鐘＝幾等效分鐘<br>1 phút = ? phút t.đương</th></tr></thead><tbody data-r="tb"></tbody></table>
+    </div>
+  </div>
+  <div class="zrule" data-r="rule"></div>
+  <div class="zcard" style="--a:var(--zw)">
+    <div class="zlbl">④ 先猜，再轉轉盤看答案<span class="zv" lang="vi">Đoán trước, rồi xoay để kiểm tra</span></div>
+    <div data-r="qs"></div>
+  </div>
+</div></template><script>
+(function(){
+var NS="http://www.w3.org/2000/svg",TREF=121.1,T0=101.1,CX=200,CY=200,R=160;
+var Q=[
+ {q:"z＝10°C。從 111.1°C 升到 121.1°C，D 會怎樣？",v:"z = 10°C. Từ 111,1°C lên 121,1°C, D thế nào?",o:["變 1/2","變 1/10","變 10 倍"],a:1,ok:"對！升一個 z，D 變 1/10。",okv:"Đúng! Tăng một z, D còn 1/10."},
+ {q:"z＝10°C。在 101.1°C 加熱 1 分鐘，等於 121.1°C 幾分鐘？",v:"z = 10°C. Gia nhiệt 1 phút ở 101,1°C bằng mấy phút ở 121,1°C?",o:["0.01","0.1","1"],a:0,ok:"對！低 20°C，差兩個 z：1/10 × 1/10。",okv:"Đúng! Thấp 20°C là hai z: 1/10 × 1/10."},
+ {q:"z＝20°C 的菌，要升幾度，D 才變 1/10？",v:"Vi khuẩn z = 20°C, tăng mấy độ thì D còn 1/10?",o:["10°C","15°C","20°C"],a:2,ok:"對！z 越大，要升越多度。",okv:"Đúng! z càng lớn, càng phải tăng nhiều độ."}];
+function fmt(x){return x>=10?String(Math.round(x)):x>=1?String(+x.toFixed(1)):String(+x.toPrecision(2));}
+function init(root){
+  if(root.dataset.ready)return;root.dataset.ready="1";
+  var step=20,z=10,r=function(n){return root.querySelector('[data-r="'+n+'"]');},svg=r("svg");
+  function D(t){return Math.pow(10,(TREF-t)/z);}
+  function ang(s){return Math.PI*(1-s/30);}
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+  function arc(rr,a0,a1){return "M"+(CX+rr*Math.cos(a0))+" "+(CY-rr*Math.sin(a0))+" A"+rr+" "+rr+" 0 0 1 "+(CX+rr*Math.cos(a1))+" "+(CY-rr*Math.sin(a1));}
+  el("path",{d:arc(R,Math.PI,0),fill:"none",stroke:"#EEF0F7","stroke-width":28,"stroke-linecap":"round"});
+  var hot=el("path",{d:"",fill:"none",stroke:"#D65B5B","stroke-width":28,"stroke-linecap":"round"});
+  for(var s=0;s<=30;s+=10){var a=ang(s),end=s===0||s===30;
+    el("line",{x1:CX+(R-22)*Math.cos(a),y1:CY-(R-22)*Math.sin(a),x2:CX+(R+16)*Math.cos(a),y2:CY-(R+16)*Math.sin(a),stroke:"#2D2A6E","stroke-width":3});
+    var tx=el("text",{x:end?CX+R*Math.cos(a):CX+(R+34)*Math.cos(a),y:end?CY+36:CY-(R+34)*Math.sin(a)+5,"text-anchor":"middle","font-size":16,fill:"#2D2A6E","font-weight":700});tx.textContent=(T0+s).toFixed(1);}
+  var needle=el("line",{x1:CX,y1:CY,x2:CX,y2:CY-R+30,stroke:"#1A1A3E","stroke-width":6,"stroke-linecap":"round"});
+  el("circle",{cx:CX,cy:CY,r:12,fill:"#1A1A3E"});
+  function draw(){
+    var t=+(T0+step).toFixed(1),d=D(t),a=ang(step),rows=[];
+    hot.setAttribute("d",step>0?arc(R,Math.PI,a):"");
+    needle.setAttribute("x2",CX+(R-30)*Math.cos(a));needle.setAttribute("y2",CY-(R-30)*Math.sin(a));
+    r("t").textContent=t.toFixed(1)+"°C";r("rng").value=step;
+    r("d").innerHTML=fmt(d)+" <small>分鐘</small>";r("ds").textContent=d<1?"＝"+fmt(d*60)+" 秒 giây":"";
+    r("bar").style.width=Math.max(2,Math.min(100,(Math.log10(d)+1)/3*100))+"%";
+    r("f").innerHTML=fmt(1/d)+" <small>等效分鐘</small>";
+    for(var k=-2;k<=1;k++){var tt=+(TREF+k*z).toFixed(1);if(tt<T0-0.01||tt>T0+30.01)continue;var dd=D(tt);
+      rows.push('<tr class="'+(Math.abs(tt-t)<0.01?"on":"")+'"><td>'+tt.toFixed(1)+'°C</td><td>'+fmt(dd)+'</td><td>'+fmt(1/dd)+'</td></tr>'+(k<1&&tt+z<=T0+30.01?'<tr><td class="zarr" colspan="3">↓ 升 '+z+'°C：D ÷10　tăng '+z+'°C: D ÷10</td></tr>':''));}
+    r("tb").innerHTML=rows.join("");
+    r("rule").innerHTML='<b>z＝'+z+'°C：每升 '+z+'°C，D 變 1/10。</b><span class="zv" lang="vi">z = '+z+'°C: mỗi lần tăng '+z+'°C, D còn 1/10.</span>';
+    root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.z===z));});
+  }
+  function set(v){step=Math.max(0,Math.min(30,Math.round(v)));draw();}
+  r("rng").addEventListener("input",function(e){set(+e.target.value);});
+  root.querySelectorAll("[data-d]").forEach(function(b){b.addEventListener("click",function(){set(step+ +b.dataset.d);});});
+  root.querySelectorAll("[data-z]").forEach(function(b){b.addEventListener("click",function(){z=+b.dataset.z;draw();});});
+  function fromP(e){var bb=svg.getBoundingClientRect(),x=(e.clientX-bb.left)/bb.width*400-CX,y=CY-((e.clientY-bb.top)/bb.height*260-14);set(30*(1-Math.atan2(Math.max(y,0),x)/Math.PI));}
+  var drag=false;
+  svg.addEventListener("pointerdown",function(e){drag=true;svg.setPointerCapture(e.pointerId);fromP(e);});
+  svg.addEventListener("pointermove",function(e){if(drag)fromP(e);});
+  svg.addEventListener("pointerup",function(){drag=false;});
+  root.addEventListener("keydown",function(e){e.stopPropagation();});
+  r("qs").innerHTML=Q.map(function(x,i){return '<div class="zq"><div><b>'+(i+1)+'. '+x.q+'</b><span class="zv" lang="vi">'+x.v+'</span></div><div class="zopts">'+x.o.map(function(o,j){return '<button type="button" data-q="'+i+'" data-o="'+j+'">'+o+'</button>';}).join("")+'</div><div class="zfb" aria-live="polite"></div></div>';}).join("");
+  r("qs").addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;var x=Q[+b.dataset.q],f=b.closest(".zq").querySelector(".zfb");
+    if(+b.dataset.o===x.a){f.className="zfb ok";f.innerHTML=x.ok+'<span class="zv" lang="vi">'+x.okv+'</span>';}
+    else{f.className="zfb no";f.innerHTML='再想一想：轉轉盤試試看。<span class="zv" lang="vi">Nghĩ lại: thử xoay vòng xem.</span>';}});
+  draw();
+}
+function place(){
+  var tpl=document.getElementById("zdial-tpl");
+  if(tpl){var s2=document.getElementById("s2");if(!s2)return false;
+    var tt=[].slice.call(s2.querySelectorAll(".sec-title")).filter(function(x){return x.textContent.indexOf("D、z、F")===0;})[0];
+    if(!tt)return false;var after=tt.nextElementSibling;while(after&&after.nextElementSibling&&!after.classList.contains("note"))after=after.nextElementSibling;
+    var head=document.createElement("div");head.className="sec-title";head.innerHTML='z 值：溫度轉盤<span lang="vi"> Giá trị z: vòng xoay nhiệt độ</span>';
+    var box=tpl.content.cloneNode(true);(after||tt).after(head,box);tpl.remove();}
+  document.querySelectorAll("[data-zdial]").forEach(init);return true;
+}
+function go(){if(!place()){var n=0,iv=setInterval(function(){if(place()||++n>40)clearInterval(iv);},250);}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script><!-- ZDIAL:END -->
 </body>
 </html>
