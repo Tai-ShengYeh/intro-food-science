@@ -147,7 +147,34 @@ i{font-style:italic}
 .figure-legend>div{border-left:3px solid #00B8B8;background:#fff;padding:7px 9px;line-height:1.45}
 .figure-legend b{display:block;font-size:15px;color:#2D2A6E}.figure-legend span{display:block;font-size:14px;color:#0E7C7B;margin-top:3px}}
 </style>
-</head>
+<!-- GAME:BEGIN --><style>
+.w-game{display:flex;align-items:center;justify-content:center;gap:20px;line-height:1.35;color:#123d40;background:#e4f5ed;border-radius:16px;padding:14px 18px;min-width:0;text-align:left}
+.w-game .wg-text{min-width:0}.w-game strong,.w-game [lang=vi]{display:block}
+.w-game strong{font-size:clamp(20px,2vw,26px);font-weight:800}
+.w-game .wg-play{background:#066459;color:white;font-weight:700;display:inline-block;padding:11px 16px;border-radius:10px;margin-top:10px;text-decoration:none;line-height:1.45}
+.w-game .wg-play:hover{background:#004c45}.w-game .wg-play span{display:inline}
+.wg-qr{flex:none;text-align:center;display:block;font-size:13px;color:#154f4d;text-decoration:underline;text-underline-offset:2px}
+.wg-qr img{width:148px;height:auto;display:block;margin:0 auto 4px;image-rendering:pixelated}
+.w-game a:focus-visible,#wg-view button:focus-visible{outline:4px solid #ee9420;outline-offset:3px}
+#wg-view{border:none;max-width:96vw;max-height:96dvh;background:white;color:#163b3b;border-radius:16px;padding:12px;margin:auto;text-align:center;font:700 clamp(17px,3vh,25px)/1.35 system-ui}
+#wg-view::backdrop{background:#090d25d9}#wg-view img{display:block;margin:auto;width:min(82vw,69vh,820px);height:auto;image-rendering:pixelated}
+#wg-view button{font:600 17px system-ui;background:#075d54;color:white;min-height:44px;padding:8px 22px;border:none;cursor:pointer;border-radius:9px}
+header+.w-game{max-width:1080px;margin:16px auto;justify-content:space-between;padding-inline:clamp(14px,4vw,42px)}
+@media(min-width:900px){
+#p1 .in,#p26 .in{grid-template-columns:minmax(0,1fr) clamp(248px,24vw,302px);column-gap:26px;align-items:center}
+#p1 .in>:not(.w-game),#p26 .in>:not(.w-game){grid-column:1}
+#p1 .in>.w-game,#p26 .in>.w-game{grid-column:2;grid-row:1/7;flex-direction:column;text-align:center;gap:12px;align-self:center;padding:18px 10px}
+#p26 .in>.w-game{grid-row:1/4}
+.slide .wg-qr img{width:clamp(180px,17vw,215px)}
+}
+@media(max-width:899px){.slide .w-game{margin-top:8px;justify-content:space-between}}
+@media(max-width:580px){
+.w-game,header+.w-game{padding:12px;gap:8px}.w-game .wg-text{font-size:14px}.wg-qr{font-size:12px}
+.w-game strong{font-size:19px}.wg-qr img{width:clamp(94px,28vw,128px)}.w-game .wg-play{font-size:15px;padding:10px 11px;min-height:44px}
+.w-game .wg-play span{display:block}
+}
+@media print{.w-game{break-inside:avoid}.wg-qr img{width:125px}}
+</style><!-- GAME:END --></head>
 <body>
 <div class="top"><a href="index.html">‹ 目錄</a><span class="sp">第 6 週 投影片 · Bài 6</span><a href="食品科學概論_第6週_A2互動練習.html">互動練習 ›</a><span class="pg" id="pg">1 / 27</span></div>
 <section class="slide dark l-cover" id="p1">
@@ -157,7 +184,11 @@ i{font-style:italic}
     <p class="py">wéishēngsù yǔ kuàngwùzhí</p>
     <p class="vn">Vitamin và chất khoáng</p>
     <p class="meta">中文 A2 版　|　Dành cho sinh viên Việt Nam</p>
-  <!-- HANDWRITE:BEGIN --><p class="handwrite-shortcut"><a href="handwrite/w06.html">✍ 手寫動畫</a> · <span lang="vi">Hoạt hình viết tay</span></p><!-- HANDWRITE:END --></div>
+  <!-- HANDWRITE:BEGIN --><p class="handwrite-shortcut"><a href="handwrite/w06.html">✍ 手寫動畫</a> · <span lang="vi">Hoạt hình viết tay</span></p><!-- HANDWRITE:END --><!-- GAME:BEGIN --><aside class="w-game" aria-label="教學遊戲 · Trò chơi">
+<div class="wg-text"><strong>蔬菜湯任務</strong><span lang="vi">Nhiệm vụ canh rau</span>
+<a class="wg-play" href="https://tai-shengyeh.github.io/intro-food-science/games/w06/" target="_blank" rel="noopener">開始遊戲 <span lang="vi">Chơi ngay</span></a></div>
+<a class="wg-qr" href="games/w06/qr.png" aria-haspopup="dialog"><img width="148" height="148" src="games/w06/qr.png" alt="蔬菜湯任務 QR Code">放大掃碼<span lang="vi">Phóng to để quét</span></a>
+</aside><!-- GAME:END --></div>
   <div class="foot"><span>食品科學概論 第 6 週 · A2 · Vitamin và chất khoáng</span><span>1 / 27</span></div>
 </section>
 <section class="slide  l-numbered" id="p3">
@@ -324,7 +355,11 @@ i{font-style:italic}
     <h1>謝謝</h1>
     <p class="vn">Cảm ơn các bạn!</p>
     <p class="meta">下星期：食品色素、風味與酵素 (Tuần sau: Sắc tố, hương vị và enzyme)</p>
-  </div>
+  <!-- GAME:BEGIN --><aside class="w-game" aria-label="教學遊戲 · Trò chơi">
+<div class="wg-text"><strong>蔬菜湯任務</strong><span lang="vi">Nhiệm vụ canh rau</span>
+<a class="wg-play" href="https://tai-shengyeh.github.io/intro-food-science/games/w06/" target="_blank" rel="noopener">開始遊戲 <span lang="vi">Chơi ngay</span></a></div>
+<a class="wg-qr" href="games/w06/qr.png" aria-haspopup="dialog"><img width="148" height="148" src="games/w06/qr.png" alt="蔬菜湯任務 QR Code">放大掃碼<span lang="vi">Phóng to để quét</span></a>
+</aside><!-- GAME:END --></div>
   <div class="foot"><span>食品科學概論 第 6 週 · A2 · Vitamin và chất khoáng</span><span>27 / 27</span></div>
 </section>
 <!-- HANDWRITE:BEGIN --><section class="slide handwrite-slide" id="handwrite"><div class="in"><h2 class="t">先想，再看解答。</h2><p lang="vi">Hãy suy nghĩ trước khi xem đáp án.</p><div class="handwrite-cards"><a class="handwrite-chapter" href="handwrite/w06-01-nutrients/player.html">1．營養在哪裡：含量與利用</a><a class="handwrite-chapter" href="handwrite/w06-02-retention/player.html">2．菜加湯：用總量算保留</a></div><p>題目會停下。準備好，再按繼續。</p><p><a href="handwrite/w06.html">本單元動畫目錄 →</a> · <a href="handwrite/index.html">動畫總覽</a></p></div><div class="foot"><span>手寫動畫 · W06</span><span></span></div></section><!-- HANDWRITE:END --><div class="ctl"><button id="prev" aria-label="上一頁">‹</button><button id="next" aria-label="下一頁">›</button></div>
@@ -407,6 +442,10 @@ i{font-style:italic}
   document.addEventListener('visibilitychange',function(){if(document.hidden)pauseRap();});
 })();
 </script>
-<!-- HANDWRITE:BEGIN --><style>.handwrite-shortcut{font-size:clamp(15px,2vw,21px);line-height:1.5}.handwrite-shortcut a{display:inline-block;color:inherit;border:1px solid currentColor;padding:6px 12px;border-radius:8px;text-decoration:none}.handwrite-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}.handwrite-chapter{display:block;padding:22px;background:#edf5f1;border:1px solid #a0c2b5;border-radius:10px;color:#185f53;text-decoration:none;font-size:clamp(18px,2.6vw,26px);line-height:1.5}@media print{.handwrite-shortcut,.handwrite-slide{display:none!important}}</style><script>(()=>{const top=document.querySelector('.top');if(top){const a=document.createElement('a');a.href="handwrite/w06.html";a.className='handwrite-top';a.textContent='✍ 手寫';top.insertBefore(a,top.querySelector('#pg'));}const all=[...document.querySelectorAll('.slide')];all.forEach((s,i)=>{const count=s.querySelector('.foot span:last-child');if(count)count.textContent=(i+1)+' / '+all.length;});})();</script><!-- HANDWRITE:END --></body>
+<!-- HANDWRITE:BEGIN --><style>.handwrite-shortcut{font-size:clamp(15px,2vw,21px);line-height:1.5}.handwrite-shortcut a{display:inline-block;color:inherit;border:1px solid currentColor;padding:6px 12px;border-radius:8px;text-decoration:none}.handwrite-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}.handwrite-chapter{display:block;padding:22px;background:#edf5f1;border:1px solid #a0c2b5;border-radius:10px;color:#185f53;text-decoration:none;font-size:clamp(18px,2.6vw,26px);line-height:1.5}@media print{.handwrite-shortcut,.handwrite-slide{display:none!important}}</style><script>(()=>{const top=document.querySelector('.top');if(top){const a=document.createElement('a');a.href="handwrite/w06.html";a.className='handwrite-top';a.textContent='✍ 手寫';top.insertBefore(a,top.querySelector('#pg'));}const all=[...document.querySelectorAll('.slide')];all.forEach((s,i)=>{const count=s.querySelector('.foot span:last-child');if(count)count.textContent=(i+1)+' / '+all.length;});})();</script><!-- HANDWRITE:END --><!-- GAME:BEGIN --><dialog id="wg-view" aria-labelledby="wg-title"><div id="wg-title">蔬菜湯任務 · <span lang="vi">Nhiệm vụ canh rau</span></div>
+<img src="games/w06/qr.png" alt="掃碼遊玩 · Quét mã để chơi"><form method="dialog"><button autofocus>關閉 · Đóng</button></form></dialog>
+<script>(()=>{const d=document.getElementById('wg-view');if(!d.showModal)return;
+document.querySelectorAll('.wg-qr').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();d.showModal()}));
+d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('keydown',e=>e.stopPropagation())})();</script><!-- GAME:END --></body>
 </html>
 
