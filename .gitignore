@@ -23,3 +23,8 @@
 !handwrite/licenses/OFL*.txt
 !handwrite/course-manifest.json
 # HANDWRITE:END
+# Student game pages and QR images only.
+!/games/
+!/games/w12/
+!/games/w12/index.html
+!/games/w12/qr.png
