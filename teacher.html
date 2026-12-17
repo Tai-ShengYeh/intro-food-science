@@ -137,6 +137,7 @@
       <button data-v="overview" class="on">總覽與建議</button>
       <button data-v="course">課程明細</button>
       <button data-v="games">遊戲成績</button>
+      <button data-v="reporter">食安小記者</button>
       <button data-v="classroom">Classroom 作業</button>
     </div>
     <select id="range" title="期間">
@@ -150,7 +151,7 @@
 </div></header>
 
 <main id="main"></main>
-<footer>資料來源：Supabase（各課程網頁的學習紀錄；生化與食品營養華語來自 interactions 表）＋ Google Classroom（Apps Script 每 6 小時同步）。網頁紀錄只供分析教學，不當成績或出席證據。</footer>
+<footer>資料來源：Supabase（各課程網頁的學習紀錄；生化與食品營養華語來自 interactions 表，食安小記者另存每局進度）＋ Google Classroom（Apps Script 每 6 小時同步）。網頁紀錄只供分析教學，不當成績或出席證據。</footer>
 
 <script>
 (function () {
@@ -343,8 +344,49 @@
   }
 
 /* GAMES JS END */
+// Writing I · W14. Each signed count is one question, negative while retrying.
+  function reporterRows(raw){
+    return (raw.reporter||[]).map(([name,answers,sec,time])=>{
+      const ts=Date.parse(time),passed=answers.filter(v=>v>0).length;
+      const score=answers.filter(v=>v===1).length,done=passed===9;
+      const retries=answers.reduce((sum,v)=>sum+Math.abs(v)-1,0);
+      const wrong=answers.flatMap((v,i)=>v===1?[]:[i+1]);
+      const stages=[0,3,6].map(start=>{const v=answers.slice(start,start+3);return v.length?v.filter(i=>i===1).length+'/'+v.length:'—'});
+      return {name,ts,answers,sec,passed,score,done,retries,wrong,stages}
+    }).filter(r=>r.ts>=SEMESTER_START).sort((a,b)=>b.ts-a.ts)
+  }
+  function reporterView(raw,since){
+    const rows=reporterRows(raw).filter(r=>r.ts>=since);
+    const topics=['新聞重點句','消息來源','批號與範圍','低於上限','高於上限','等於上限','因為與理由','請不要把…','換油時機'];
+    const names=new Set(rows.map(a=>a.name)),done=new Set(rows.filter(a=>a.done).map(a=>a.name));
+    const summary=a=>a.done?'通關':a.passed+'/9 已過';
+    const notes=a=>a.wrong.map(q=>q+' '+topics[q-1]).join('、')||'目前全對';
+    const section=`<section class="games" id="reporterPanel"><div class="gameHeading"><div><h2>食品營養華語 · 寫作 I ｜ W14 食安小記者</h2>
+    <p class="hint">${names.size} 人作答 · ${done.size} 人通關 · ${rows.length} 局。各關顯示首答正確題數／已答題數。通關後才計入課程平均。</p></div>
+    <div class="sel"><input type="search" id="reporterFind" aria-label="姓名或座號" placeholder="找姓名或座號"><button id="reporterCsv">下載 CSV</button></div></div>
+    ${raw.reporter_error?'<div class="warn">食安小記者紀錄讀取失敗，請重新整理。</div>':''}
+    <div class="tablewrap"><table><thead><tr>${['姓名或座號','最後同步','進度','首答成績','找重點句','查檢驗單','寫安全提醒','重答','作答秒數','建議複習'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
+    <tbody id="reporterList"></tbody></table></div>
+    <p class="hint">每局一列，最近的在上方。未通關保留進度。時間不含長時間停留或切到背景的時間。改寫內容只留在學生裝置。</p></section>`;
+    return {section,bind(){
+      const input=$('#reporterFind'),filter=()=>rows.filter(r=>r.name.toLocaleLowerCase().includes(input.value.trim().toLocaleLowerCase()));
+      function draw(){
+        $('#reporterList').innerHTML=filter().map(a=>`<tr><td>${esc(a.name)}</td><td>${stamp(a.ts)}</td><td>${summary(a)}</td><td>${a.done?mark(a.score):'—'}</td>${a.stages.map(s=>'<td>'+s+'</td>').join('')}<td>${a.retries}</td><td>${a.sec}</td><td>${notes(a)}</td></tr>`).join('')||'<tr><td colspan="10">目前沒有符合條件的紀錄</td></tr>';
+      }
+      input.oninput=draw;draw();
+      $('#reporterCsv').onclick=()=>{
+        const table=[['姓名或座號','最後同步（台灣時間）','進度','首答分數／9','百分制','找重點句','查檢驗單','寫安全提醒','重答','秒數','建議複習',...topics.map((t,i)=>(i+1)+' '+t+' 首答')]];
+        filter().forEach(a=>table.push([a.name,new Date(a.ts).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),summary(a),a.done?a.score:'',a.done?Math.round(a.score/9*100):'',...a.stages.map(s=>s==='—'?s:s+' 題'),a.retries,a.sec,notes(a),...topics.map((t,i)=>a.answers[i]==null?'':a.answers[i]===1?'對':'錯')]));
+        const safe=v=>'"'+String(v).replace(/^[\s\uFEFF]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';
+        const a=document.createElement('a');a.download=(state.demo?'示範_':'')+'食安小記者_'+dayKey(new Date())+'.csv';
+        a.href=URL.createObjectURL(new Blob(['\ufeff'+table.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+      }
+    }}
+  }
+
   function normalize(raw) {
-    var acts = [];
+    var acts = reporterRows(raw).map(a=>({c:'int:vn-chinese-s1',unit:'W14',us:14,stu:a.name,ts:new Date(a.ts),
+      kind:a.done?'score':'visit',complete:a.done,score:a.done?a.score/9*100:null,item:'W14 食安小記者'}));
     (raw.interactions || []).forEach(function (r) {
       var w = parseInt(r[1], 10), total = Number(r[6]) || 0, sc = Number(r[5]);
       acts.push({ c: "int:" + r[0], unit: isNaN(w) ? "?" : "W" + pad(w), us: isNaN(w) ? 999 : w, stu: String(r[2] || "匿名"),
@@ -445,6 +487,7 @@
     if (errs.length) html += '<div class="warn">有資料來源讀取失敗（其他課程照常顯示）：<br>' + errs.join("<br>") + "</div>";
     if (state.view === "overview") html += overview(all, acts, days);
     else if (state.view === "course") html += courseView(all, acts);
+    else if(state.view==="reporter"){gamePanel=reporterView(state.raw,since);html+=gamePanel.section}
     else if(state.view==="games"){
       gamePanel=gamesView(state.raw,since);
       html+=gamePanel.section;
@@ -452,6 +495,8 @@
     else html += classroomView(all.cr);
     main.innerHTML = html;
     if(gamePanel)gamePanel.bind();
+    const reporterJump=main.querySelector('.reporterJump');
+    if(reporterJump)reporterJump.onclick=()=>setView('reporter');
     const gameJump=main.querySelector('.gameJump');
     if(gameJump)gameJump.onclick=()=>setView('games');
     main.querySelectorAll("[data-course]").forEach(function (el) {
@@ -546,6 +591,7 @@
     var list = acts.filter(function (a) { return a.c === c; });
     var html = '<div class="sel"><b>課程</b><select id="courseSel">' + keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === c ? " selected" : "") + ">" + esc(courseName(k)) + "</option>"; }).join("") + "</select>" +
       (c === "ifs:a2" ? '<span class="hint">國合班 W08 上教材第 9 週，W09 期中考，其餘週次與教材相同</span><button class="gameJump">查看 16 款遊戲成績</button>' : "") + "</div>";
+    if(c==="int:vn-chinese-s1")html+='<button class="reporterJump">查看 W14 食安小記者</button>';
     if (!list.length) return html + '<div class="card empty">這段期間沒有這門課的紀錄。</div>';
 
     var fa = firstAnswers(list);
@@ -572,7 +618,7 @@
     }).join("");
 
     return html + '<div class="row2"><section><h2>逐週／單元</h2><p class="hint">完成數：做完的小遊戲／測驗次數。首答正確率：每位學生每題只算第一次作答。食品分析的遊戲積分各遊戲滿分不同，不換算成平均分。</p><div class="tablewrap" style="margin-top:8px"><table data-sort><thead><tr><th>週次／單元</th><th class="num">學生</th><th class="num">完成數</th><th class="num">活動數</th><th class="num">平均分</th><th class="num">首答正確率</th></tr></thead><tbody>' + unitRows + "</tbody></table></div></section>" +
-      '<section><h2>最難的題目</h2><p class="hint">由低到高；生化與食品營養華語的小遊戲沒有逐題紀錄，用遊戲平均分代替。</p><div class="tablewrap" style="margin-top:8px;max-height:420px">' +
+      '<section><h2>最難的題目</h2><p class="hint">由低到高；生化與食品營養華語列出遊戲平均分。食安小記者的逐題紀錄可在專區查看。</p><div class="tablewrap" style="margin-top:8px;max-height:420px">' +
       (itemRows ? '<table data-sort><thead><tr><th>題目</th><th class="num">人數</th><th class="num">答對率</th></tr></thead><tbody>' + itemRows + "</tbody></table>" : '<div class="empty">這門課沒有逐題作答紀錄。</div>') + "</div></section></div>" +
       '<section><h2>學生</h2><p class="hint">紅字 = 超過 10 天沒有活動。點表頭可排序。' + (hasCr ? "Classroom 欄用 email 前綴（學號）或姓名對應，對不上顯示「—」。" : "") + '</p><div class="tablewrap" style="margin-top:8px;max-height:560px"><table data-sort><thead><tr><th>學生</th><th>最後活動</th><th class="num">活躍天數</th><th class="num">完成數</th><th class="num">活動數</th><th class="num">平均分</th><th class="num">首答正確率</th>' + (hasCr ? '<th class="num">Classroom 已交</th>' : "") + "</tr></thead><tbody>" + stuRows + "</tbody></table></div></section>";
   }
@@ -628,7 +674,7 @@
       headers: { apikey: SB_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ p_pass: state.pass || "", p_days: Math.ceil((Date.now() - SEMESTER_START) / DAY) + 1 })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
+      .then(async function (res) {
         if (!res.ok) throw new Error(res.j && (res.j.message || res.j.hint) || "HTTP 錯誤");
         if (res.j.error === "bad_pass") {
           try { localStorage.removeItem(PASS_KEY); } catch (e) {}
@@ -637,6 +683,12 @@
         }
         try { localStorage.setItem(PASS_KEY, state.pass); } catch (e) {}
         $("#lock").style.display = "none";
+        try{
+          const rd=await fetch(SB_URL+'/rest/v1/rpc/vncs1_reporter_read',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+            body:JSON.stringify({p_pass:state.pass,p_days:Math.ceil((Date.now()-SEMESTER_START)/DAY)+1}),signal:AbortSignal.timeout(12000)});
+          const rows=await rd.json();if(!rd.ok||!Array.isArray(rows))throw Error();
+          res.j.reporter=rows;
+        }catch{res.j.reporter_error=true}
         state.raw = res.j; render();
         $("#status").textContent = "更新：" + new Date().toLocaleTimeString("zh-TW", { hour12: false });
       })
@@ -699,6 +751,7 @@
       }
     });
     demoGames(out,stus,t);
+    out.reporter=[[stus[0],[1,2,1,1,1,2,1,1,1],163,t(0)],[stus[1],[1,2,1,-1],89,t(1)],[stus[0],[1,2,1,3,1,2,1,1,1],216,t(2)]];
     return out;
   }
 
@@ -758,8 +811,8 @@
   $("#reload").addEventListener("click", function () { if (state.demo) { $("#lock").style.display = ""; return; } load(); });
   $("#range").addEventListener("change", render);
   document.querySelectorAll("#tabs button").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.v); }); });
-  if(location.hash==="#games")setView("games");
-  window.addEventListener("hashchange",()=>{if(location.hash==="#games")setView("games")});
+  function jumpToGame(){if(['#games','#reporter'].includes(location.hash))setView(location.hash.slice(1))}
+  jumpToGame();window.addEventListener("hashchange",jumpToGame);
   if (state.pass) load(false);
 })();
 </script>
