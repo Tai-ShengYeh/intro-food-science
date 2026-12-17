@@ -81,6 +81,32 @@
   #pwerr { color:var(--red); font-size:13px; min-height:18px; margin-top:6px; }
   .empty { color:var(--mid); font-size:14px; padding:14px; }
   footer { text-align:center; font-size:12.5px; color:var(--mid); padding:0 16px 28px; }
+/* GAMES CSS BEGIN */
+.games{min-width:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.gameHeading{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px}
+.games .kpis{margin:0;padding:16px 18px;grid-template-columns:repeat(3,minmax(0,1fr));border-top:4px solid #138479}
+.games .kpi b{font-size:25px;font-variant-numeric:tabular-nums;color:var(--primary)}
+.games button,.games input,.gameJump{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--primary);padding:7px 10px;max-width:100%}
+.games button,.gameJump{cursor:pointer;font-weight:bold}
+.games button:disabled{opacity:.6;cursor:default}
+.games button:hover,.gameJump:hover{background:var(--soft)}
+.games #exportGames{background:#166b61;color:white}
+.games input{width:195px}
+.games .studentLink{border:none;padding:4px 6px;color:var(--secondary);text-decoration:underline;text-underline-offset:3px}
+.games tr.selected td{background:var(--soft)}
+.games .tablewrap{max-height:460px;max-width:100%;overflow:auto}
+.games .roster{max-height:360px}
+.games td:not(:first-child),.games th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.games th{z-index:2}.games td:first-child,.games th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.games th:first-child{z-index:3;background:var(--soft)}
+.games #gameDetail{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;scroll-margin:10px}
+@media(max-width:600px){.games .kpis{padding:12px}.games .kpi b{font-size:21px}.games .kpi span{line-height:1.4;display:block}.games td,.games th{padding:7px 9px}.games .sel,.games .sel select{max-width:100%}.games .gameHeading label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}}
+
+.games .missed summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.games .missed ul{list-style:none;text-align:left;color:var(--text);font-weight:400;padding:9px 12px;margin:4px 0;background:var(--soft);border-radius:10px;white-space:normal;width:235px}
+.games .missed li+li{margin-top:6px}
+
+/* GAMES CSS END */
 </style>
 </head>
 <body>
@@ -110,6 +136,7 @@
     <div class="tabs" id="tabs">
       <button data-v="overview" class="on">總覽與建議</button>
       <button data-v="course">課程明細</button>
+      <button data-v="games">遊戲成績</button>
       <button data-v="classroom">Classroom 作業</button>
     </div>
     <select id="range" title="期間">
@@ -173,6 +200,149 @@
 
   /* ---------- 把各來源整理成同一種「學習活動」 ----------
      act = { c 課程鍵, unit 週次／單元標籤, us 排序用數字, stu 學生, ts 時間, kind visit|score|answer, score 0–100, item 題目或活動, ok 對錯 } */
+/* GAMES JS BEGIN */
+// Student × game × run. Re-delivered events carry the same session, question and try.
+  const focusMap={"1": ["黃豆在哪裡種植？", "豆漿在哪裡裝瓶？", "哪裡可以買豆漿？", "工廠與餐桌中間是哪一站？", "哪些站要注意食品安全？", "怎麼問豆漿的營養？", "誰負責確認品質達標？", "新口味怎麼開發？", "如何公平比較甜度？"], "2": ["熱風使水變少", "鹹水中的青芒果", "果醬的加糖配方", "兩份樣品的 aw 差值", "哪種水更容易利用？", "如何測得水活性？", "觀察與推測怎麼分？", "果乾如何減少吸濕？", "只看 aw 能判斷保存天數嗎？"], "3": ["葡萄糖的分類", "澱粉的分類", "蔗糖的組成", "勾芡時哪一步出現糊化？", "澱粉怎麼減少結塊？", "吐司放久為什麼變硬？", "糖漿的褐變", "吐司加熱的反應物", "照片能證明什麼？"], "4": ["打蛋白的功能", "豆腐如何留住水？", "沙拉醬的油滴", "如何配平淨電荷？", "等電點代表什麼？", "連接胺基酸的鍵", "蛋白質摺疊與主鏈", "加熱就能成豆腐嗎？", "如何比較加熱時間？"], "5": ["奶油受熱", "食用油的異味", "奶油放冷", "如何讀 C18:2？", "C18:1 能告訴我們什麼？", "C16:0 的分類", "奶油壓片與塑性", "過氧化價下降的原因", "餅乾包裝的功能"], "6": ["維生素 C 的分類", "維生素 E 的分類", "鐵的分類", "要加回多少湯？", "菜和湯的保留率", "營養成分去了哪裡？", "換算每 100 mL", "換算整瓶鈉含量", "吃進去和吸收的差別"], "7": ["綠葉的色素", "肉的色素", "紫甘藍的色素", "加醋的顏色趨勢", "顏色能決定準確 pH 嗎？", "鼻塞如何影響風味？", "切蘋果後的褐變", "檸檬汁的對照組", "殺菁的目的"], "8": ["切蘋果的褐變", "烤吐司的褐變", "糖漿的褐變", "調整夾心的 aw", "水分往哪裡移動？", "阻隔層如何影響速度？", "勾芡時的直接觀察", "蛋白加熱變白", "如何檢查餅乾變軟的原因？"], "10": ["草莓發黴", "油脂出現異味", "餅乾受潮", "變色時間減半的溫度", "降溫後的變色時間", "預測能否代替效期試驗？", "果醬的保存證據", "開封後的保存條件", "冷藏的主要作用"], "11": ["冷凍前的熱處理", "鮮乳的熱加工", "密封罐頭的熱加工", "D 值模型", "z 值與 D 值", "加總等效時間", "罐頭加熱時觀察哪裡？", "依鮮乳標示保存", "無菌包裝要檢查什麼？"], "12": ["未熟青香蕉怎麼放？", "鮮乳的標示", "冷凍蝦的標示", "哪組凍得比較快？", "冰晶大小與時間", "機器與食品中心的溫度", "隔日用蝦如何解凍？", "再冷凍要看什麼紀錄？", "生蝦在室溫放太久"], "13": ["液滴製粉", "熱風帶走水", "冰直接變水蒸氣", "濃縮到指定濃度", "濃縮前後的固形物", "由濃度反推總重", "咖啡粉的水活性", "逆滲透膜讓什麼通過？", "冷壓果汁的保存條件"], "14": ["優格中的微生物", "麵團的氣泡", "酒精轉成醋酸", "哪張紀錄能證明發酵？", "加入檸檬汁的牛奶", "乳酪凝固的酶", "發酵後加熱", "益生菌需要哪些證據？", "烤麵包與活菌"], "15": ["麵包防黴", "減緩油脂氧化", "沙拉醬分層", "麵包重量與攝取量", "按體重換算攝取量", "單一來源占 ADI 多少？", "成分表能告訴我們什麼？", "天然甜味劑的使用規定", "加總不同來源"], "16": ["洋芋片吸濕", "油脂氧化", "運送碰撞", "包裝膜的進氧量", "如何比較擋氧能力？", "擋水氣的指標", "脫氧劑與包裝類型", "生菜與洋芋片的差異", "積層袋回收規定"], "17": ["雞肉的病原菌", "未標示的牛奶", "尖銳金屬碎片", "三角測試的判準", "三角測試要選哪一杯？", "差異與喜好", "判讀管制界限", "未達標先怎麼做？", "處理紀錄缺什麼？"]},titles={"1":"豆漿旅行記","2":"芒果乾探險","3":"吐司魔法屋","4":"豆腐研究室","5":"奶油餅乾坊","6":"蔬菜湯任務","7":"蘋果調色師","8":"夾心餅奇案","10":"果醬偵探社","11":"熱加工任務","12":"冷鏈保衛戰","13":"即溶咖啡工廠","14":"優格小偵探","15":"麵包配方師","16":"脆片包裝站","17":"便當品管員"}, weeks=Object.keys(titles).map(Number);
+  const gameFilter={week:0,code:'',find:''};
+  const isGame=r=>r[0]==='a2' && r[6]==='omg_v1';
+  const codeOf=r=>String(r[2]||'').trim();
+  function gameModel(raw,since){
+    const roster=new Set(),runs=new Map();
+    for(const r of raw.ifs||[]){
+      const code=codeOf(r),ts=Date.parse(r[13]),w=Number(r[1]);
+      if(r[0]!=='a2'||!code||/^anon$/i.test(code)||!Number.isFinite(ts)||ts<+SEMESTER_START)continue;
+      roster.add(code);
+      if(!isGame(r)||!weeks.includes(w)||!r[4])continue;
+      const id=JSON.stringify([code,w,r[4]]);
+      let a=runs.get(id);
+      if(!a){a={code,w,sid:String(r[4]),ts:0,done:0,score:null,tries:new Map(),elapsed:0};runs.set(id,a)}
+      a.ts=Math.max(a.ts,ts);
+      if(+r[12]>0&&+r[12]<86400000)a.elapsed=Math.max(a.elapsed,+r[12]);
+      if(r[5]==='quiz_done'&&+r[11]===9&&r[10]!=null&&Number.isInteger(+r[10])&&+r[10]>=0&&+r[10]<=9){
+        if(!a.done||ts<a.done){a.done=ts;a.score=+r[10]}
+      }
+      if(r[5]!=='quiz_answer'||r[7]==null||!Number.isInteger(+r[7])||+r[7]<0||+r[7]>8||!Number.isInteger(+r[9])||+r[9]<1||!['true','false'].includes(String(r[8])))continue;
+      const key=+r[7]+'-'+ +r[9];
+      if(!a.tries.has(key))a.tries.set(key,{q:+r[7],try:+r[9],ok:String(r[8])==='true'})
+    }
+    const list=Array.from(runs.values()).filter(a=>a.ts>=since).sort((a,b)=>b.ts-a.ts||b.sid.localeCompare(a.sid));
+    for(const a of list){
+      const t=[...a.tries.values()];
+      a.first=t.filter(x=>x.try===1).sort((x,y)=>x.q-y.q);
+      a.wrong=a.first.filter(x=>!x.ok).map(x=>x.q+1);
+      a.retry=t.filter(x=>x.try>1).length;
+      a.passed=a.done?9:new Set(t.filter(x=>x.ok).map(x=>x.q)).size;
+    }
+    return {roster:[...roster].sort((a,b)=>a.localeCompare(b,'zh-Hant',{numeric:true})),list}
+  }
+  function stamp(t){if(!t)return '—';const d=new Date(t);return pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+  function gameTitle(w){return '第 '+w+' 週 '+titles[w]}
+  function mark(s){return s==null?'—':s+'/9（'+pct(s/9*100)+'）'}
+  function reviewQs(a){return !a.first.length?'—':a.wrong.length?a.wrong.join('、'):(a.first.length===9?'全對':'目前全對')}
+  function missed(a){
+    if(!a.wrong.length)return reviewQs(a);
+    const details=a.wrong.map(q=>'<li>第 '+q+' 題　'+esc(focusMap[a.w][q-1])+'</li>').join('');
+    return '<details class="missed"><summary>'+reviewQs(a)+'</summary><ul>'+details+'</ul></details>'
+  }
+  function duration(a){
+    if(!a.elapsed)return '—';
+    const sec=Math.ceil(a.elapsed/1000);
+    return Math.floor(sec/60)+':'+pad(sec%60)
+  }
+  function statsFor(code,list,targets){
+    const groups=groupBy(list,a=>a.w);
+    const rows=targets.map(w=>{
+      const plays=groups.get(w)||[],finished=plays.filter(x=>x.done).sort((a,b)=>b.done-a.done);
+      return {w,last:plays[0],plays,finished,score:finished[0]?.score,best:finished.length?Math.max(...finished.map(x=>x.score)):null}
+    });
+    const done=rows.filter(a=>a.finished.length);
+    return {code,rows,active:groups.size,done:done.length,ts:list[0]?.ts,score:avg(done.map(a=>a.score/9*100)),tries:list.length,retries:list.reduce((v,a)=>v+a.retry,0)}
+  }
+  function gamesView(raw,since){
+    const m=gameModel(raw,since),f=gameFilter;
+    if(!m.roster.includes(f.code))f.code='';
+    const targets=f.week?[f.week]:weeks;
+    const list=m.list.filter(a=>targets.includes(a.w));
+    const byStudent=groupBy(list,a=>a.code);
+    const students=m.roster.map(code=>statsFor(code,byStudent.get(code)||[],targets)).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const active=students.filter(a=>a.active),finished=students.reduce((v,a)=>v+a.done,0);
+    const marks=students.flatMap(a=>a.rows.filter(r=>r.score!=null).map(r=>r.score/9*100));
+    const metric=(value,text)=>`<div class="kpi"><b>${value}</b><span>${text}</span></div>`;
+    const chosen=students.find(a=>a.code===f.code);
+    const heads=['學號代碼','已通關','尚未通關','最近通關平均','遊玩次數','重答次數','最後同步'];
+    const rows=students.map((a,i)=>`<tr class="${chosen===a?'selected':''}"><td><button class="studentLink" data-student="${i}">${esc(a.code)}</button></td>
+      <td>${a.done} / ${targets.length}</td><td>${a.active-a.done}</td><td data-v="${a.score??-1}">${pct(a.score)}</td><td>${a.tries}</td><td>${a.retries}</td><td data-v="${a.ts||0}">${stamp(a.ts)}</td></tr>`).join('');
+    const section=`<section class="games" id="gamesPanel"><div class="gameHeading"><div><h2>食品科學概論 · 遊戲成績</h2><p class="hint">國合班 A2　依教材週次列出 16 款遊戲，第 8 週為期中複習。</p></div>
+      <div class="sel"><select id="gameWeek" aria-label="按遊戲篩選"><option value="0">全部 16 款</option>${weeks.map(w=>`<option value="${w}" ${w===f.week?'selected':''}>${gameTitle(w)}</option>`).join('')}</select>
+      <button id="exportGames" ${list.length?'':'disabled'}>匯出遊玩紀錄 CSV</button></div></div>
+      <div class="kpis card">${metric(active.length,'全班有遊玩的學生')}${metric(finished,'已通關人次（每人每款一次）')}${metric(pct(avg(marks)),'全班最近通關平均')}</div>
+      <p class="hint">每局 9 題，第一次就答對得 1 分。重答可通關，分數維持原判。平均只計所選期間內每人每款最近一次通關，未完成不算零分。遊戲與 A2 測驗分開統計。</p>
+      ${(raw.ifs||[]).length>=60000?'<div class="warn">已達儀表板讀取上限，較早的紀錄可能不完整。</div>':''}
+      <div class="gameHeading"><h2>學生進度</h2><label>找學生 <input type="search" id="gameFind" placeholder="輸入學號代碼" maxlength="20" autocomplete="off"></label></div>
+      <p class="hint">點學號看各關與歷次成績。列出本學期在 A2 練習或遊戲出現過的代碼。尚未通關只計已開始的遊戲。</p>
+      ${!list.length?'<p class="empty">這段期間還沒有具名遊戲紀錄。請確認學生開始前已填學號代碼，或改選本學期。</p>':''}
+      <div class="tablewrap roster"><table id="gameList" data-sort><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div><p hidden id="noMatches">找不到這個學號代碼。</p>
+      ${chosen?studentDetail(chosen,byStudent.get(chosen.code)||[]):''}
+      <p class="hint">時間依伺服器收到紀錄的時間顯示。離線補送可能延後。學號由學生自行填寫，適合追蹤學習和安排複習。</p></section>`;
+    return {section,bind(){
+      const find=$('#gameFind');
+      function filter(){
+        f.find=find.value;let count=0;
+        for(const row of $('#gameList').tBodies[0].rows){
+         row.hidden=!row.cells[0].textContent.toLowerCase().includes(f.find.trim().toLowerCase());if(!row.hidden)count++
+        }
+        $('#noMatches').hidden=!!count||!students.length
+      }
+      find.value=f.find;find.oninput=filter;filter();
+      $('#gameWeek').onchange=e=>{f.week=Number(e.target.value);render()};
+      $('#exportGames').onclick=()=>exportGames(list.filter(a=>a.code.toLowerCase().includes(f.find.trim().toLowerCase())));
+      document.querySelectorAll('[data-student]').forEach(el=>el.onclick=()=>{
+        f.code=students[+el.dataset.student].code;render();$('#gameDetail').scrollIntoView({block:'start'})
+      });
+      if(chosen)$('#closeDetail').onclick=()=>{f.code='';render();$('#gameFind').focus()}
+    }}
+  }
+  function studentDetail(s,plays){
+    const badge=a=>!a?'—':a.done?'已通關':a.passed+'/9 已過';
+    const stage=(a,k)=>{
+      const answers=a.first.filter(x=>Math.floor(x.q/3)===k);
+      return answers.length?answers.filter(x=>x.ok).length+'/'+answers.length:'—'
+    };
+    return `<section id="gameDetail"><div class="gameHeading"><h2>${esc(s.code)} · 個人紀錄</h2><button id="closeDetail">回學生名單</button></div>
+    <div class="tablewrap"><table><thead><tr><th>教材與遊戲</th><th>最新一局</th><th>最近通關</th><th>最高分</th><th>通關／遊玩</th><th>最後同步</th></tr></thead><tbody>
+    ${s.rows.map(r=>`<tr><td>${gameTitle(r.w)}</td><td>${badge(r.last)}</td><td>${mark(r.score)}</td><td>${mark(r.best)}</td><td>${r.finished.length} / ${r.plays.length}</td><td>${stamp(r.last?.ts)}</td></tr>`).join('')}</tbody></table></div>
+    <h2>每次遊玩的答題情況</h2><p class="hint">每關顯示首答正確題數／已作答題數。點開複習題號可看首答錯誤的題目重點。第 1～3、4～6、7～9 題依序對應三關。用時為估計值，單次操作間隔最多計 2 分鐘。</p>
+    <div class="tablewrap"><table data-sort><thead><tr><th>最後同步</th><th>遊戲</th><th>進度</th><th>成績</th><th>第一關</th><th>第二關</th><th>第三關</th><th>重答</th><th>用時（分:秒）</th><th>複習題號</th></tr></thead>
+    <tbody>${plays.map(a=>`<tr><td data-v="${a.ts}">${stamp(a.ts)}</td><td>${gameTitle(a.w)}</td><td>${badge(a)}</td><td>${mark(a.score)}</td>${[0,1,2].map(k=>'<td>'+stage(a,k)+'</td>').join('')}<td>${a.retry}</td><td data-v="${a.elapsed}">${duration(a)}</td><td class="${a.wrong.length?'flag':''}">${missed(a)}</td></tr>`).join('')}</tbody></table></div></section>`
+  }
+  function exportGames(list){
+    const safe=v=>{let t=String(v??'');if(/^[\s\uFEFF]*[=+@-]/.test(t)||/^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+    const rows=[['學號代碼','教材週次','遊戲','最後同步（台灣時間）','進度','已過題數','首答得分（滿分9）','百分制','重答次數','需複習題號','估計秒數','複習重點',...Array.from({length:9},(_,i)=>'第'+(i+1)+'題首答')]];
+    list.forEach(a=>rows.push([a.code,a.w,titles[a.w],new Date(a.ts).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),a.done?'已通關':'進行中',a.passed,a.score,a.done?Math.round(a.score/9*100):'',a.retry,reviewQs(a),a.elapsed?Math.ceil(a.elapsed/1000):"",a.wrong.map(q=>focusMap[a.w][q-1]).join("、"),...Array.from({length:9},(_,i)=>{const q=a.first.find(x=>x.q===i);return q?(q.ok?'對':'錯'):''})]));
+    const csv=rows.map(row=>row.map(safe).join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download=(state.demo?'示範_':'')+'食品科學遊戲_'+dayKey(new Date())+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+  }
+  function demoGames(out,stus,t){
+    let id=0;
+    function example(w,s,passed,errors,when){
+      const sid='demo'+(++id);
+      const add=(type,qi=null,ok=null,attempt=null,score=null)=>out.ifs.push(['a2',w,s,null,sid,type,'omg_v1',qi,ok,attempt,score,score===null?null:'9',null,when]);
+      add('session_start');let missed=0;
+      for(let q=0;q<passed;q++){
+        const wrong=errors.includes(q);
+        add('quiz_answer',String(q),String(!wrong),'1');
+        if(wrong){missed++;add('quiz_answer',String(q),'true','2')}
+      }
+      if(passed===9)add('quiz_done',null,null,'1',String(9-missed))
+    }
+    stus.slice(0,17).forEach((s,i)=>weeks.forEach((w,j)=>{
+      if((i+j)%5!==0)example(w,s,(i+j)%4===0?4:9,[i%9,(i+j)%9],t((16-j)*1.3+i%4))
+    }));
+    example(17,stus[0],9,[],t(0))
+  }
+
+/* GAMES JS END */
   function normalize(raw) {
     var acts = [];
     (raw.interactions || []).forEach(function (r) {
@@ -190,7 +360,7 @@
       acts.push(a);
     });
     // 食品科學概論：學生後來才填學號代碼時，用 device_id 把先前的匿名事件接回去
-    var ifs = (raw.ifs || []).slice().sort(function (a, b) { return new Date(a[13]) - new Date(b[13]); });
+    var ifs = (raw.ifs || []).filter(r=>!isGame(r)).sort(function (a, b) { return new Date(a[13]) - new Date(b[13]); });
     var dev = {};
     ifs.forEach(function (r) { if (r[2] && r[2] !== "anon" && r[3]) dev[r[3]] = r[2]; });
     ifs.forEach(function (r) {
@@ -267,6 +437,7 @@
     var all = normalize(state.raw);
     var since = Date.now() - days * DAY;
     var acts = all.acts.filter(function (a) { return a.ts >= since; });
+    var gamePanel;
     var html = "";
     if (state.demo) html += '<div class="demo">目前顯示的是<b>示範假資料</b>，只是讓你看版面。輸入通關碼後才會讀取真正的學習紀錄。</div>';
     var errs = ["interactions", "student_events", "ifs", "classroom"].filter(function (k) { return state.raw[k + "_error"]; })
@@ -274,8 +445,15 @@
     if (errs.length) html += '<div class="warn">有資料來源讀取失敗（其他課程照常顯示）：<br>' + errs.join("<br>") + "</div>";
     if (state.view === "overview") html += overview(all, acts, days);
     else if (state.view === "course") html += courseView(all, acts);
+    else if(state.view==="games"){
+      gamePanel=gamesView(state.raw,since);
+      html+=gamePanel.section;
+    }
     else html += classroomView(all.cr);
     main.innerHTML = html;
+    if(gamePanel)gamePanel.bind();
+    const gameJump=main.querySelector('.gameJump');
+    if(gameJump)gameJump.onclick=()=>setView('games');
     main.querySelectorAll("[data-course]").forEach(function (el) {
       el.addEventListener("click", function () { state.course = el.getAttribute("data-course"); setView("course"); });
     });
@@ -367,7 +545,7 @@
     var c = state.course;
     var list = acts.filter(function (a) { return a.c === c; });
     var html = '<div class="sel"><b>課程</b><select id="courseSel">' + keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === c ? " selected" : "") + ">" + esc(courseName(k)) + "</option>"; }).join("") + "</select>" +
-      (c === "ifs:a2" ? '<span class="hint">國合班 W08 上教材第 9 週，W09 期中考，其餘週次與教材相同</span>' : "") + "</div>";
+      (c === "ifs:a2" ? '<span class="hint">國合班 W08 上教材第 9 週，W09 期中考，其餘週次與教材相同</span><button class="gameJump">查看 16 款遊戲成績</button>' : "") + "</div>";
     if (!list.length) return html + '<div class="card empty">這段期間沒有這門課的紀錄。</div>';
 
     var fa = firstAnswers(list);
@@ -520,6 +698,7 @@
         });
       }
     });
+    demoGames(out,stus,t);
     return out;
   }
 
@@ -579,6 +758,8 @@
   $("#reload").addEventListener("click", function () { if (state.demo) { $("#lock").style.display = ""; return; } load(); });
   $("#range").addEventListener("change", render);
   document.querySelectorAll("#tabs button").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.v); }); });
+  if(location.hash==="#games")setView("games");
+  window.addEventListener("hashchange",()=>{if(location.hash==="#games")setView("games")});
   if (state.pass) load(false);
 })();
 </script>
