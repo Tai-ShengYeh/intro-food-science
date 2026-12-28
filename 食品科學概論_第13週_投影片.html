@@ -197,17 +197,8 @@ header+.w-game{max-width:1080px;margin:16px auto;justify-content:space-between;p
     <h2 class="t">先看動畫：咖啡粉很乾，<span>就沒有菌了嗎？</span></h2><p class="tvn" lang="vi">Xem hoạt hình trước: Bột cà phê rất khô thì không còn vi khuẩn à?</p>
 <!-- W13-LISTEN:BEGIN -->
 <style>
-/* Keep the deck arrows away from touch targets while this slide is in view. */
-@media screen and (max-width:1330px), screen and (max-height:740px){
- body.coffee-view .top{padding:0 10px;gap:8px}
- body.coffee-view .top .sp{visibility:hidden}
- body.coffee-view .ctl{top:2px;bottom:auto;right:auto;left:calc(50% - 80px);gap:6px}
- body.coffee-view .ctl button{width:40px;height:40px;background:#454280;box-shadow:none}
-}
-@media screen and (max-width:389px){
- body.coffee-view .top{padding:0 6px;gap:6px;font-size:12px}
- body.coffee-view .ctl{left:52px;gap:4px}
-}
+/* Deck arrows stay bottom-right on every slide; leave room so the last item can scroll clear of them on phones. */
+@media screen and (max-width:700px){#anim{padding-bottom:76px}}
 #anim .t{text-wrap:balance}
 @media(max-width:540px){#anim .t span{display:block}}
 #anim .video{grid-template-areas:"movie quiz" "repeat quiz";grid-template-rows:auto 1fr;align-items:start;gap:14px 22px}
